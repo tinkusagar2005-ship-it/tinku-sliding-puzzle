@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>Sliding Puzzle</title>
+  <style>
+    :root {
+      --ink: #182a27;
+      --cream: #f7f3e8;
+      --green: #285c50;
+      --gold: #d49a3a;
+      --tile: #fffdf7;
+      --shadow: rgba(24, 42, 39, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(212, 154, 58, 0.12), transparent 25rem),
+        linear-gradient(135deg, #f8f5eb, #ebe6d6);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .game {
+      width: min(92vw, 460px);
+      padding: 28px 22px 22px;
+    }
+
+    header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(38px, 10vw, 54px);
+      line-height: 0.9;
+      letter-spacing: -0.05em;
+    }
+
+    .best {
+      text-align: right;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #72817d;
+    }
+
+    .best strong {
+      display: block;
+      margin-top: 3px;
+      color: var(--ink);
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .stat {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      min-height: 58px;
+      padding: 12px 14px;
+      border: 1px solid rgba(24, 42, 39, 0.09);
+      border-radius: 14px;
+      background: rgba(255, 253, 247, 0.72);
+      box-shadow: 0 8px 24px rgba(24, 42, 39, 0.04);
+    }
+
+    .stat span {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #72817d;
+    }
+
+    .stat strong {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 26px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .board {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      aspect-ratio: 1;
+      padding: 8px;
+      border: 1px solid rgba(24, 42, 39, 0.12);
+      border-radius: 20px;
+      background: var(--green);
+      box-shadow: 0 22px 44px var(--shadow);
+      touch-action: manipulation;
+    }
+
+    .tile {
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 12px;
+      background: var(--tile);
+      color: var(--ink);
+      box-shadow: 0 4px 0 #ddd7c6, 0 7px 12px rgba(10, 31, 26, 0.12);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(24px, 8vw, 38px);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease, box-shadow 120ms ease;
+      user-select: none;
+    }
+
+    .tile:hover {
+      background: #fff;
+      transform: translateY(-2px);
+    }
+
+    .tile:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #ddd7c6;
+    }
+
+    .tile.empty {
+      visibility: hidden;
+      cursor: default;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    .hint {
+      max-width: 210px;
+      margin: 0;
+      color: #72817d;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    button.new-game {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 18px;
+      background: var(--ink);
+      color: white;
+      font: 800 12px/1 Inter, sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(24, 42, 39, 0.16);
+      transition: transform 120ms ease, background 120ms ease;
+    }
+
+    button.new-game:hover { background: #2c4943; transform: translateY(-1px); }
+
+    .win {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(24, 42, 39, 0.42);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    .win.show { opacity: 1; pointer-events: auto; }
+
+    .win-card {
+      width: min(340px, 90vw);
+      padding: 32px;
+      border-radius: 22px;
+      background: var(--cream);
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(24, 42, 39, 0.25);
+      transform: translateY(10px) scale(0.98);
+      transition: transform 180ms ease;
+    }
+
+    .win.show .win-card { transform: translateY(0) scale(1); }
+
+    .win-card h2 {
+      margin: 0 0 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 38px;
+    }
+
+    .win-card p { margin: 0 0 22px; color: #72817d; }
+
+    @media (max-height: 680px) {
+      .game { width: min(78vh, 430px); padding-top: 16px; }
+      h1 { font-size: 40px; }
+      .stats { margin-bottom: 8px; }
+      .stat { min-height: 48px; }
+      .controls { margin-top: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <header>
+      <h1>Tinku</h1>
+      <div class="best">Best<strong id="best">—</strong></div>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><span>Time</span><strong id="time">0:00</strong></div>
+      <div class="stat"><span>Moves</span><strong id="moves">0</strong></div>
+    </div>
+
+    <div class="board" id="board" aria-label="Sliding puzzle board"></div>
+
+    <div class="controls">
+      <p class="hint">Tap a tile beside the open space, or use the arrow keys.</p>
+      <button class="new-game" id="shuffle">New game</button>
+    </div>
+  </main>
+
+  <div class="win" id="win" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="win-card">
+      <h2 id="win-title">Puzzle solved!</h2>
+      <p id="win-message"></p>
+      <button class="new-game" id="play-again">Play again</button>
+    </div>
+  </div>
+
+  <script>
+    const board = document.getElementById("board");
+    const movesEl = document.getElementById("moves");
+    const timeEl = document.getElementById("time");
+    const bestEl = document.getElementById("best");
+    const winEl = document.getElementById("win");
+    const winMessage = document.getElementById("win-message");
+
+    let tiles = [];
+    let moves = 0;
+    let seconds = 0;
+    let timer = null;
+    let started = false;
+    let won = false;
+
+    function formatTime(value) {
+      const minutes = Math.floor(value / 60);
+      const remainder = value % 60;
+      return `${minutes}:${String(remainder).padStart(2, "0")}`;
+    }
+
+    function getBest() {
+      const best = Number(localStorage.getItem("slidePuzzleBest"));
+      return best > 0 ? best : null;
+    }
+
+    function updateBest() {
+      const best = getBest();
+      bestEl.textContent = best ? `${formatTime(best)}` : "—";
+    }
+
+    function isSolved() {
+      return tiles.every((tile, index) => tile === (index === 15 ? 0 : index + 1));
+    }
+
+    function render() {
+      board.innerHTML = "";
+      tiles.forEach((tile, index) => {
+        const button = document.createElement("button");
+        button.className = `tile${tile === 0 ? " empty" : ""}`;
+        button.textContent = tile || "";
+        button.setAttribute("aria-label", tile ? `Tile ${tile}` : "Empty space");
+        button.disabled = tile === 0;
+        button.addEventListener("click", () => move(index));
+        board.appendChild(button);
+      });
+    }
+
+    function startTimer() {
+      if (started) return;
+      started = true;
+      timer = setInterval(() => {
+        seconds++;
+        timeEl.textContent = formatTime(seconds);
+      }, 1000);
+    }
+
+    function move(index) {
+      if (won) return;
+      const empty = tiles.indexOf(0);
+      const row = Math.floor(index / 4);
+      const emptyRow = Math.floor(empty / 4);
+      const adjacent = (row === emptyRow && Math.abs(index - empty) === 1) ||
+                       (Math.abs(row - emptyRow) === 1 && index % 4 === empty % 4);
+      if (!adjacent) return;
+
+      startTimer();
+      [tiles[index], tiles[empty]] = [tiles[empty], tiles[index]];
+      moves++;
+      movesEl.textContent = moves;
+      render();
+
+      if (isSolved()) finish();
+    }
+
+    function shuffle() {
+      clearInterval(timer);
+      timer = null;
+      started = false;
+      won = false;
+      moves = 0;
+      seconds = 0;
+      movesEl.textContent = "0";
+      timeEl.textContent = "0:00";
+      winEl.classList.remove("show");
+
+      tiles = Array.from({ length: 16 }, (_, index) => index === 15 ? 0 : index + 1);
+
+      let empty = 15;
+      let previousEmpty = -1;
+      for (let step = 0; step < 160; step++) {
+        const row = Math.floor(empty / 4);
+        const col = empty % 4;
+        const options = [];
+        if (row > 0) options.push(empty - 4);
+        if (row < 3) options.push(empty + 4);
+        if (col > 0) options.push(empty - 1);
+        if (col < 3) options.push(empty + 1);
+        const filtered = options.filter(position => position !== previousEmpty);
+        const next = filtered[Math.floor(Math.random() * filtered.length)];
+        [tiles[empty], tiles[next]] = [tiles[next], tiles[empty]];
+        previousEmpty = empty;
+        empty = next;
+      }
+
+      if (isSolved()) return shuffle();
+      render();
+    }
+
+    function finish() {
+      won = true;
+      clearInterval(timer);
+      const best = getBest();
+      if (!best || seconds < best) {
+        localStorage.setItem("slidePuzzleBest", seconds);
+        updateBest();
+      }
+      winMessage.textContent = `Solved in ${formatTime(seconds)} with ${moves} moves.`;
+      setTimeout(() => winEl.classList.add("show"), 180);
+    }
+
+    document.addEventListener("keydown", event => {
+      const empty = tiles.indexOf(0);
+      let target = null;
+      if (event.key === "ArrowUp") target = empty + 4;
+      if (event.key === "ArrowDown") target = empty - 4;
+      if (event.key === "ArrowLeft") target = empty + 1;
+      if (event.key === "ArrowRight") target = empty - 1;
+      if (target !== null) {
+        event.preventDefault();
+        if (target >= 0 && target < 16) move(target);
+      }
+    });
+
+    document.getElementById("shuffle").addEventListener("click", shuffle);
+    document.getElementById("play-again").addEventListener("click", shuffle);
+
+    updateBest();
+    shuffle();
+  </script>
+</body>
+</html>
