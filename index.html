@@ -6,243 +6,295 @@
   <link rel="icon" href="data:,">
   <title>Sliding Puzzle</title>
   <style>
-    :root {
-      --ink: #182a27;
-      --cream: #f7f3e8;
-      --green: #285c50;
-      --gold: #d49a3a;
-      --tile: #fffdf7;
-      --shadow: rgba(24, 42, 39, 0.16);
-    }
+    
+:root {
+  --bg: #080d1b;
+  --panel: #111a2e;
+  --panel-light: #19243c;
+  --cyan: #22d3ee;
+  --blue: #3b82f6;
+  --purple: #8b5cf6;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --tile: #1b2943;
+  --border: rgba(148, 163, 184, 0.16);
+}
 
-    * { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 12% 18%, rgba(212, 154, 58, 0.12), transparent 25rem),
-        linear-gradient(135deg, #f8f5eb, #ebe6d6);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
 
-    .game {
-      width: min(92vw, 460px);
-      padding: 28px 22px 22px;
-    }
+  color: var(--text);
+  background:
+    radial-gradient(circle at 15% 15%, rgba(34,211,238,.13), transparent 30%),
+    radial-gradient(circle at 85% 85%, rgba(139,92,246,.15), transparent 30%),
+    var(--bg);
 
-    header {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      margin-bottom: 18px;
-    }
+  font-family: Inter, system-ui, sans-serif;
+}
 
-    h1 {
-      margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(38px, 10vw, 54px);
-      line-height: 0.9;
-      letter-spacing: -0.05em;
-    }
+.game {
+  width: min(92vw, 460px);
+  padding: 28px 22px 22px;
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  background: rgba(17, 26, 46, 0.88);
+  box-shadow: 0 25px 80px rgba(0,0,0,.45);
+  backdrop-filter: blur(16px);
+}
 
-    .best {
-      text-align: right;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #72817d;
-    }
+header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
 
-    .best strong {
-      display: block;
-      margin-top: 3px;
-      color: var(--ink);
-      font-size: 18px;
-      letter-spacing: 0;
-    }
+h1 {
+  margin: 0;
+  font-size: clamp(38px, 10vw, 54px);
+  line-height: 1;
+  letter-spacing: -2px;
+  font-weight: 900;
+  background: linear-gradient(90deg, #22d3ee, #818cf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
-    .stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
+.best {
+  text-align: right;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 
-    .stat {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      min-height: 58px;
-      padding: 12px 14px;
-      border: 1px solid rgba(24, 42, 39, 0.09);
-      border-radius: 14px;
-      background: rgba(255, 253, 247, 0.72);
-      box-shadow: 0 8px 24px rgba(24, 42, 39, 0.04);
-    }
+.best strong {
+  display: block;
+  margin-top: 5px;
+  color: var(--cyan);
+  font-size: 20px;
+  letter-spacing: 0;
+}
 
-    .stat span {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #72817d;
-    }
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
 
-    .stat strong {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 26px;
-      font-variant-numeric: tabular-nums;
-    }
+.stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 66px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--panel-light);
+}
 
-    .board {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      width: 100%;
-      aspect-ratio: 1;
-      padding: 8px;
-      border: 1px solid rgba(24, 42, 39, 0.12);
-      border-radius: 20px;
-      background: var(--green);
-      box-shadow: 0 22px 44px var(--shadow);
-      touch-action: manipulation;
-    }
+.stat span {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 
-    .tile {
-      display: grid;
-      place-items: center;
-      border: 0;
-      border-radius: 12px;
-      background: var(--tile);
-      color: var(--ink);
-      box-shadow: 0 4px 0 #ddd7c6, 0 7px 12px rgba(10, 31, 26, 0.12);
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(24px, 8vw, 38px);
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 120ms ease, background 120ms ease, box-shadow 120ms ease;
-      user-select: none;
-    }
+.stat strong {
+  color: var(--cyan);
+  font-size: 27px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
 
-    .tile:hover {
-      background: #fff;
-      transform: translateY(-2px);
-    }
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 10px;
+  border: 1px solid rgba(34,211,238,.2);
+  border-radius: 20px;
+  background: #0a1223;
+  box-shadow: 0 0 30px rgba(34,211,238,.08);
+  touch-action: manipulation;
+}
 
-    .tile:active {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #ddd7c6;
-    }
+.tile {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(34,211,238,.2);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #243653, #17243b);
+  color: #e0faff;
+  box-shadow: 0 4px 12px rgba(0,0,0,.25);
+  font-size: clamp(24px, 8vw, 38px);
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+  transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+}
 
-    .tile.empty {
-      visibility: hidden;
-      cursor: default;
-    }
+.tile:hover {
+  background: linear-gradient(145deg, #0e7490, #2563eb);
+  transform: translateY(-3px);
+  box-shadow: 0 0 18px rgba(34,211,238,.3);
+}
 
-    .controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 16px;
-    }
+.tile:active {
+  transform: scale(.94);
+}
 
-    .hint {
-      max-width: 210px;
-      margin: 0;
-      color: #72817d;
-      font-size: 12px;
-      line-height: 1.5;
-    }
+.tile:focus-visible,
+button.new-game:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
 
-    button.new-game {
-      border: 0;
-      border-radius: 999px;
-      padding: 13px 18px;
-      background: var(--ink);
-      color: white;
-      font: 800 12px/1 Inter, sans-serif;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 0 8px 18px rgba(24, 42, 39, 0.16);
-      transition: transform 120ms ease, background 120ms ease;
-    }
+.tile.empty {
+  visibility: hidden;
+  cursor: default;
+}
 
-    button.new-game:hover { background: #2c4943; transform: translateY(-1px); }
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
 
-    .win {
-      position: fixed;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background: rgba(24, 42, 39, 0.42);
-      backdrop-filter: blur(8px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 180ms ease;
-    }
+.hint {
+  max-width: 210px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
 
-    .win.show { opacity: 1; pointer-events: auto; }
+button.new-game {
+  border: 0;
+  border-radius: 12px;
+  padding: 14px 19px;
+  background: linear-gradient(110deg, #0891b2, #4f46e5);
+  color: white;
+  font: 800 12px/1 Inter, sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(59,130,246,.25);
+  transition: transform .2s ease, filter .2s ease;
+}
 
-    .win-card {
-      width: min(340px, 90vw);
-      padding: 32px;
-      border-radius: 22px;
-      background: var(--cream);
-      text-align: center;
-      box-shadow: 0 24px 70px rgba(24, 42, 39, 0.25);
-      transform: translateY(10px) scale(0.98);
-      transition: transform 180ms ease;
-    }
+button.new-game:hover {
+  filter: brightness(1.2);
+  transform: translateY(-2px);
+}
 
-    .win.show .win-card { transform: translateY(0) scale(1); }
+.win {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(3,7,18,.82);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
 
-    .win-card h2 {
-      margin: 0 0 8px;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 38px;
-    }
+.win.show {
+  opacity: 1;
+  pointer-events: auto;
+}
 
-    .win-card p { margin: 0 0 22px; color: #72817d; }
+.win-card {
+  width: min(340px, 90vw);
+  padding: 32px;
+  border: 1px solid rgba(34,211,238,.3);
+  border-radius: 24px;
+  background: var(--panel);
+  text-align: center;
+  box-shadow: 0 0 50px rgba(34,211,238,.15);
+  transform: translateY(12px) scale(.97);
+  transition: transform .2s ease;
+}
 
-    @media (max-height: 680px) {
-      .game { width: min(78vh, 430px); padding-top: 16px; }
-      h1 { font-size: 40px; }
-      .stats { margin-bottom: 8px; }
-      .stat { min-height: 48px; }
-      .controls { margin-top: 10px; }
-    }
-  </style>
-</head>
-<body>
-  <main class="game">
-    <header>
-      <h1>Tinku</h1>
-      <div class="best">Best<strong id="best">—</strong></div>
-    </header>
+.win.show .win-card {
+  transform: translateY(0) scale(1);
+}
 
-    <div class="stats">
-      <div class="stat"><span>Time</span><strong id="time">0:00</strong></div>
-      <div class="stat"><span>Moves</span><strong id="moves">0</strong></div>
-    </div>
+.win-card h2 {
+  margin: 0 0 12px;
+  color: var(--cyan);
+  font-size: 34px;
+}
 
-    <div class="board" id="board" aria-label="Sliding puzzle board"></div>
+.win-card p {
+  margin: 0 0 22px;
+  color: var(--muted);
+}
 
-    <div class="controls">
-      <p class="hint">Tap a tile beside the open space, or use the arrow keys.</p>
-      <button class="new-game" id="shuffle">New game</button>
-    </div>
-  </main>
+@media (max-width: 380px) {
+  .game {
+    padding: 20px 14px;
+  }
 
-  <div class="win" id="win" role="dialog" aria-modal="true" aria-labelledby="win-title">
-    <div class="win-card">
+  .board {
+    gap: 6px;
+    padding: 7px;
+  }
+
+  .controls {
+    align-items: flex-start;
+  }
+
+  .hint {
+    max-width: 145px;
+  }
+
+  button.new-game {
+    padding: 12px;
+  }
+}
+
+@media (max-height: 680px) {
+  .game {
+    width: min(78vh, 430px);
+    padding-top: 14px;
+  }
+
+  h1 {
+    font-size: 40px;
+  }
+
+  .stat {
+    min-height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+
       <h2 id="win-title">Puzzle solved!</h2>
       <p id="win-message"></p>
       <button class="new-game" id="play-again">Play again</button>
